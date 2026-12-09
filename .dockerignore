@@ -1,0 +1,6 @@
+.venv
+dev.db
+__pycache__
+.git
+.pytest_cache
+run-local.bat
