@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: stt
+      POSTGRES_PASSWORD: stt
+      POSTGRES_DB: stt
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stt"]
+      interval: 5s
+      retries: 10
+  app:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://stt:stt@db:5432/stt
+      WHISPER_MODEL: ${WHISPER_MODEL:-small}
+    volumes: [models:/models]       # caches the downloaded Whisper weights
+    depends_on:
+      db: { condition: service_healthy }
+volumes:
+  pgdata:
+  models:

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speech to Text</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --ink:#1c2230; --mute:#6b7385; --brand:#4f46e5; --red:#dc2626; --line:#e5e7ef; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1220; --card:#181c2e; --ink:#e8eaf3; --mute:#9aa2b8; --line:#2a3050; } }
+  * { box-sizing:border-box } body { margin:0; font:15px/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
+  main { max-width:960px; margin:0 auto; padding:24px 16px 64px } h1 { margin:0 0 4px } .sub { color:var(--mute); margin:0 0 20px }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:20px }
+  button { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--ink); padding:7px 12px; border-radius:8px; cursor:pointer }
+  button.primary { background:var(--brand); color:#fff; border-color:var(--brand) } button.rec { background:var(--red); color:#fff; border-color:var(--red) }
+  button.danger { color:var(--red) } select,input,textarea { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:7px 10px }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap } .grow { flex:1 }
+  #live { min-height:110px; margin-top:12px; padding:12px; border:1px dashed var(--line); border-radius:8px; white-space:pre-wrap; font-size:17px }
+  #partial { color:var(--mute) } #status { color:var(--mute); font-size:13px }
+  .table-wrap { overflow-x:auto } table { width:100%; border-collapse:collapse } th,td { text-align:left; padding:8px; border-bottom:1px solid var(--line); vertical-align:top }
+  th { color:var(--mute); font-weight:600; font-size:13px } td.text { max-width:340px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  dialog { border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); width:min(560px,92vw) } dialog::backdrop { background:#0008 }
+  dialog label { display:block; margin:10px 0 4px; color:var(--mute); font-size:13px } dialog input, dialog textarea { width:100% }
+</style>
+</head>
+<body>
+<main>
+  <h1>Speech to Text</h1>
+  <p class="sub">Speak in Hindi, English, or a mix of both. Transcription streams in real time and is saved to the database.</p>
+
+  <section class="card">
+    <div class="row">
+      <button id="recBtn" class="primary">● Start recording</button>
+      <label>Language
+        <select id="lang">
+          <option value="hi" selected>Hindi + English (mixed)</option>
+          <option value="auto">Auto-detect</option>
+          <option value="en">English</option>
+          <option value="kn">Kannada</option>
+          <option value="ta">Tamil</option>
+          <option value="te">Telugu</option>
+        </select>
+      </label>
+      <span id="status">Idle</span>
+    </div>
+    <div id="live"><span id="finals"></span><span id="partial"></span></div>
+  </section>
+
+  <section class="card">
+    <div class="row" style="margin-bottom:12px">
+      <h2 style="margin:0">History</h2><span class="grow"></span>
+      <input id="search" type="search" placeholder="Search…">
+      <button id="newBtn">+ New</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Title</th><th>Transcript</th><th>Lang</th><th>Length</th><th>Created</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button id="prev">← Prev</button><button id="next">Next →</button><span id="pageInfo" class="grow" style="color:var(--mute)"></span>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <h3 id="dlgTitle" style="margin-top:0"></h3>
+    <label for="fTitle">Title</label><input id="fTitle" maxlength="200">
+    <label for="fText">Transcript</label><textarea id="fText" rows="8"></textarea>
+    <div class="row" style="margin-top:14px;justify-content:flex-end">
+      <button type="button" id="cancel">Cancel</button><button type="submit" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+<script src="/static/app.js"></script>
+</body>
+</html>
